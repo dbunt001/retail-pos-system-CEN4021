@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail POS System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top header bar (hidden on login screen) -->
+  <header id="app-header" class="header hidden">
+    <div class="header-left">
+      <span class="brand">Retail POS System</span>
+    </div>
+    <div class="header-right">
+      <span class="user-label">User: <span id="current-user">—</span></span>
+      <button id="logout-button" class="button button-secondary">Logout</button>
+    </div>
+  </header>
+
+  <main id="app-main">
+
+    <!-- ================= LOGIN SCREEN ================= -->
+    <section id="view-login" class="view view-login">
+      <div class="login-card">
+        <h1 class="login-title">RETAIL POS SYSTEM</h1>
+        <p class="login-subtitle">Cashier sign-in</p>
+        <form id="login-form" class="login-form" novalidate>
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" autocomplete="username" required />
+
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+
+          <div id="login-error" class="error-message hidden" role="alert"></div>
+
+          <div class="button-row">
+            <button type="submit" class="button button-primary">Login</button>
+            <button type="button" id="login-clear" class="button button-secondary">Clear</button>
+          </div>
+        </form>
+        <p class="login-hint">Demo: cashier / password</p>
+      </div>
+    </section>
+
+    <!-- ================= MAIN POS / CHECKOUT SCREEN ================= -->
+    <section id="view-main" class="view view-main hidden">
+      <div class="pos-container">
+
+        <!-- Products panel (left) -->
+        <div class="pos-panel pos-products">
+          <h2 class="panel-title">Products</h2>
+          <div class="search-row">
+            <input id="product-search" type="text" placeholder="Search products..." />
+          </div>
+          <div id="product-list" class="product-list"></div>
+        </div>
+
+        <!-- Cart panel (right) -->
+        <div class="pos-panel pos-cart">
+          <h2 class="panel-title">Shopping Cart</h2>
+          <div class="cart-table-wrap">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-body">
+                <tr class="cart-empty-row"><td colspan="5">Cart is empty</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="totals-block">
+            <div class="totals-row"><span>Subtotal:</span> <span id="cart-subtotal">$0.00</span></div>
+            <div class="totals-row"><span>Tax (7%):</span> <span id="cart-tax">$0.00</span></div>
+            <div class="totals-row totals-row-strong"><span>Total:</span> <span id="cart-total">$0.00</span></div>
+          </div>
+
+          <div class="button-row">
+            <button id="clear-cart-button" class="button button-secondary">Clear Cart</button>
+            <button id="proceed-payment-button" class="button button-primary" disabled>Proceed to Payment</button>
+          </div>
+
+          <div id="main-error" class="error-message hidden" role="alert"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= PAYMENT SCREEN ================= -->
+    <section id="view-payment" class="view view-payment hidden">
+      <div class="payment-card">
+        <h2 class="panel-title">Cash Payment</h2>
+
+        <div class="totals-block totals-block-payment">
+          <div class="totals-row"><span>Subtotal:</span> <span id="pay-subtotal">$0.00</span></div>
+          <div class="totals-row"><span>Tax (7%):</span> <span id="pay-tax">$0.00</span></div>
+          <div class="totals-row totals-row-strong"><span>Transaction Total:</span> <span id="pay-total">$0.00</span></div>
+        </div>
+
+        <form id="payment-form" class="payment-form" novalidate>
+          <label for="cash-received">Cash Received ($)</label>
+          <input id="cash-received" type="number" min="0" step="0.01" placeholder="0.00" required />
+
+          <div class="change-display">
+            Change Due: <span id="change-due">$0.00</span>
+          </div>
+
+          <div id="payment-error" class="error-message hidden" role="alert"></div>
+
+          <div class="button-row">
+            <button type="button" id="cancel-payment-button" class="button button-secondary">Cancel</button>
+            <button type="submit" id="process-payment-button" class="button button-primary">Process Payment</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= RECEIPT SCREEN ================= -->
+    <section id="view-receipt" class="view view-receipt hidden">
+      <div class="receipt-card">
+        <div class="receipt-header">
+          <h2>RETAIL POS SYSTEM</h2>
+          <div class="receipt-meta">
+            <div>Receipt #: <span id="receipt-number">—</span></div>
+            <div>Date: <span id="receipt-date">—</span></div>
+            <div>Cashier: <span id="receipt-cashier">—</span></div>
+          </div>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <table class="receipt-items">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="receipt-items-body"></tbody>
+        </table>
+
+        <hr class="receipt-divider" />
+
+        <div class="totals-block totals-block-receipt">
+          <div class="totals-row"><span>Subtotal:</span> <span id="receipt-subtotal">$0.00</span></div>
+          <div class="totals-row"><span>Tax:</span> <span id="receipt-tax">$0.00</span></div>
+          <div class="totals-row totals-row-strong"><span>Total:</span> <span id="receipt-total">$0.00</span></div>
+          <div class="totals-row"><span>Cash Received:</span> <span id="receipt-cash">$0.00</span></div>
+          <div class="totals-row totals-row-strong"><span>Change Due:</span> <span id="receipt-change">$0.00</span></div>
+        </div>
+
+        <div class="receipt-complete">Transaction Complete. Thank you!</div>
+
+        <div class="button-row">
+          <button id="print-receipt-button" class="button button-secondary">Print Receipt</button>
+          <button id="new-transaction-button" class="button button-primary">New Transaction</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
